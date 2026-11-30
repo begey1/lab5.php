@@ -15,22 +15,24 @@ class StorePostRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'body' => ['required', 'string'],
-            'category_id' => ['required', 'integer', 'min:1'],
-            'published_at' => ['required', 'date'],
+            'content' => ['required', 'string'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'status' => ['sometimes', 'in:draft,published'],
+            'tags' => ['sometimes', 'array'],
+            'tags.*' => ['integer', 'exists:tags,id'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'title.required' => 'Назва публікації обов’язкова.',
+            'title.required' => 'Назва допису обов’язкова.',
             'title.max' => 'Назва не повинна перевищувати 255 символів.',
-            'body.required' => 'Текст публікації обов’язковий.',
-            'category_id.required' => 'Необхідно вибрати категорію.',
-            'category_id.integer' => 'Ідентифікатор категорії повинен бути числом.',
-            'published_at.required' => 'Необхідно вказати дату публікації.',
-            'published_at.date' => 'Дата публікації має неправильний формат.',
+            'content.required' => 'Текст допису обов’язковий.',
+            'category_id.exists' => 'Вибрана категорія не існує.',
+            'status.in' => 'Статус повинен бути draft або published.',
+            'tags.array' => 'Теги повинні бути передані у вигляді масиву.',
+            'tags.*.exists' => 'Один із вибраних тегів не існує.',
         ];
     }
 }

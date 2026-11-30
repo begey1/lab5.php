@@ -27,6 +27,7 @@ Route::get('/system-info', function () {
     ]);
 })->name('system.info');
 
+// Маршрути для дописів
 Route::prefix('posts')->name('posts.')->group(function () {
     Route::get('/', [PostController::class, 'index'])
         ->name('index');
@@ -38,7 +39,18 @@ Route::prefix('posts')->name('posts.')->group(function () {
     Route::get('/{id}', [PostController::class, 'show'])
         ->whereNumber('id')
         ->name('show');
+
+    Route::put('/{id}', [PostController::class, 'update'])
+        ->whereNumber('id')
+        ->middleware('author.access')
+        ->name('update');
+
+    Route::delete('/{id}', [PostController::class, 'destroy'])
+        ->whereNumber('id')
+        ->middleware('author.access')
+        ->name('destroy');
 });
 
+// Маршрут для категорій
 Route::get('/categories', [CategoryController::class, 'index'])
     ->name('categories.index');
