@@ -2,33 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 
 class CategoryController extends Controller
 {
-    /**
-     * Повертає список категорій блогу.
-     */
     public function index(): JsonResponse
     {
-        $categories = [
-            [
-                'id' => 1,
-                'name' => 'Технології',
-            ],
-            [
-                'id' => 2,
-                'name' => 'Новини',
-            ],
-            [
-                'id' => 3,
-                'name' => 'Програмування',
-            ],
-        ];
+        $categories = Category::with('posts')
+            ->orderBy('name')
+            ->get();
 
         return response()->json([
             'success' => true,
             'data' => $categories,
-        ], 200);
+        ]);
+    }
+
+    public function show(string $id): JsonResponse
+    {
+        $category = Category::with('posts')->find($id);
+
+        if (! $category) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Категорію не знайдено.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $category,
+        ]);
     }
 }
