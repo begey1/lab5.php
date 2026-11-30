@@ -32,7 +32,7 @@ jobs:
       - name: Prepare environment
         run: |
           cp .env.example .env
-          php artisan key:generate
+          php artisan key:generate --env=testing
           touch database/database.sqlite
 
       - name: Check code style
