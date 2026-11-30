@@ -2,14 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StorePostRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
-    /**
-     * Тимчасове сховище публікацій.
-     */
     private array $posts = [
         [
             'id' => 1,
@@ -27,9 +24,6 @@ class PostController extends Controller
         ],
     ];
 
-    /**
-     * Повертає список публікацій.
-     */
     public function index(): JsonResponse
     {
         return response()->json([
@@ -38,9 +32,6 @@ class PostController extends Controller
         ], 200);
     }
 
-    /**
-     * Повертає одну публікацію за ідентифікатором.
-     */
     public function show(string $id): JsonResponse
     {
         foreach ($this->posts as $post) {
@@ -58,17 +49,9 @@ class PostController extends Controller
         ], 404);
     }
 
-    /**
-     * Створює нову публікацію.
-     */
-    public function store(Request $request): JsonResponse
+    public function store(StorePostRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'body' => ['required', 'string'],
-            'category_id' => ['required', 'integer', 'min:1'],
-            'published_at' => ['required', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $post = array_merge(
             ['id' => 3],
