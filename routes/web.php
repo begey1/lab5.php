@@ -37,7 +37,6 @@ Route::resource('posts', PostController::class)
     ->except(['create', 'edit'])
     ->middlewareFor(['store', 'update', 'destroy'], 'author.access');
 
-
 // Категорії
 Route::get('/categories', [CategoryController::class, 'index'])
     ->name('categories.index');
