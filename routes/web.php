@@ -5,10 +5,7 @@ use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return response()->json([
-        'success' => true,
-        'message' => 'Ласкаво просимо до Інтернет-блогу!',
-    ]);
+    return view('home');
 })->name('home');
 
 Route::get('/health', function () {
@@ -27,30 +24,23 @@ Route::get('/system-info', function () {
     ]);
 })->name('system.info');
 
-// Маршрути для дописів
-Route::prefix('posts')->name('posts.')->group(function () {
-    Route::get('/', [PostController::class, 'index'])
-        ->name('index');
+// Спочатку маршрути створення та редагування
+Route::get('/posts/create', [PostController::class, 'create'])
+    ->name('posts.create');
 
-    Route::post('/', [PostController::class, 'store'])
-        ->middleware('author.access')
-        ->name('store');
+Route::get('/posts/{id}/edit', [PostController::class, 'edit'])
+    ->whereNumber('id')
+    ->name('posts.edit');
 
-    Route::get('/{id}', [PostController::class, 'show'])
-        ->whereNumber('id')
-        ->name('show');
+// Основні CRUD-маршрути
+Route::resource('posts', PostController::class)
+    ->except(['create', 'edit'])
+    ->middlewareFor(['store', 'update', 'destroy'], 'author.access');
 
-    Route::put('/{id}', [PostController::class, 'update'])
-        ->whereNumber('id')
-        ->middleware('author.access')
-        ->name('update');
-
-    Route::delete('/{id}', [PostController::class, 'destroy'])
-        ->whereNumber('id')
-        ->middleware('author.access')
-        ->name('destroy');
-});
-
-// Маршрут для категорій
+// Категорії
 Route::get('/categories', [CategoryController::class, 'index'])
     ->name('categories.index');
+
+Route::get('/categories/{id}', [CategoryController::class, 'show'])
+    ->whereNumber('id')
+    ->name('categories.show');

@@ -14,65 +14,103 @@ class PostAccessTest extends TestCase
 
     public function test_posts_list_is_available(): void
     {
-        Post::factory()->count(3)->create();
+        $post = Post::factory()->create();
 
-        $response = $this->getJson('/posts');
-
-        $response->assertOk()
-            ->assertJsonPath('success', true)
-            ->assertJsonCount(3, 'data');
+        $this->get('/posts')
+            ->assertOk()
+            ->assertSee($post->title);
     }
 
     public function test_existing_post_can_be_viewed(): void
     {
         $post = Post::factory()->create();
 
-        $this->getJson('/posts/'.$post->id)
+        $this->get('/posts/'.$post->id)
             ->assertOk()
-            ->assertJsonPath('data.id', $post->id)
-            ->assertJsonPath('data.title', $post->title);
+            ->assertSee($post->title);
     }
 
     public function test_missing_post_returns_404(): void
     {
-        $this->getJson('/posts/999')
-            ->assertNotFound()
-            ->assertJsonPath('success', false);
+        $this->get('/posts/999')->assertNotFound();
+    }
+
+    public function test_post_creation_form_is_available(): void
+    {
+        $this->get('/posts/create')->assertOk();
+    }
+
+    public function test_post_edit_form_is_available(): void
+    {
+        $post = Post::factory()->create();
+
+        $this->get('/posts/'.$post->id.'/edit')->assertOk();
     }
 
     public function test_guest_cannot_create_post(): void
     {
         $category = Category::factory()->create();
 
-        $this->postJson('/posts', [
+        $this->post('/posts', [
             'title' => 'Тестовий допис',
             'content' => 'Текст тестового допису.',
             'category_id' => $category->id,
             'status' => 'published',
-        ])->assertForbidden()
-            ->assertJsonPath('success', false);
+        ])->assertForbidden();
     }
 
     public function test_author_can_create_post(): void
     {
-        User::factory()->create(['role' => 'author']);
+        $author = User::factory()->create(['role' => 'author']);
         $category = Category::factory()->create();
 
-        $response = $this
-            ->withHeader('X-Author-Role', 'author')
-            ->postJson('/posts', [
+        $this->actingAs($author)
+            ->post('/posts', [
                 'title' => 'Новий допис',
                 'content' => 'Текст нового допису.',
                 'category_id' => $category->id,
                 'status' => 'published',
-            ]);
-
-        $response->assertCreated()
-            ->assertJsonPath('success', true);
+            ])
+            ->assertRedirect(route('posts.index'));
 
         $this->assertDatabaseHas('posts', [
             'title' => 'Новий допис',
             'content' => 'Текст нового допису.',
+            'user_id' => $author->id,
+        ]);
+    }
+
+    public function test_author_can_update_post(): void
+    {
+        $author = User::factory()->create(['role' => 'author']);
+        $post = Post::factory()->create(['user_id' => $author->id]);
+
+        $this->actingAs($author)
+            ->put('/posts/'.$post->id, [
+                'title' => 'Оновлений заголовок',
+                'content' => 'Оновлений текст допису.',
+                'category_id' => $post->category_id,
+                'status' => 'published',
+            ])
+            ->assertRedirect(route('posts.show', $post->id));
+
+        $this->assertDatabaseHas('posts', [
+            'id' => $post->id,
+            'title' => 'Оновлений заголовок',
+        ]);
+    }
+
+    public function test_author_can_delete_post(): void
+    {
+        $author = User::factory()->create(['role' => 'author']);
+        $post = Post::factory()->create(['user_id' => $author->id]);
+
+        $this->actingAs($author)
+            ->delete('/posts/'.$post->id)
+            ->assertRedirect(route('posts.index'));
+
+        $this->assertDatabaseMissing('posts', [
+            'id' => $post->id,
         ]);
     }
 }
