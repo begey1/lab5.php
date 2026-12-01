@@ -24,13 +24,13 @@ class AuthController extends Controller
                     new OA\Property(property: 'name', type: 'string', example: 'Олег'),
                     new OA\Property(property: 'email', type: 'string', format: 'email', example: 'user@example.com'),
                     new OA\Property(property: 'password', type: 'string', format: 'password', example: 'password123'),
-                    new OA\Property(property: 'password_confirmation', type: 'string', format: 'password', example: 'password123')
+                    new OA\Property(property: 'password_confirmation', type: 'string', format: 'password', example: 'password123'),
                 ]
             )
         ),
         responses: [
             new OA\Response(response: 201, description: 'Реєстрація успішна'),
-            new OA\Response(response: 422, description: 'Помилка валідації')
+            new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
     public function register(Request $request)
@@ -66,13 +66,13 @@ class AuthController extends Controller
                 required: ['email', 'password'],
                 properties: [
                     new OA\Property(property: 'email', type: 'string', format: 'email', example: 'user@example.com'),
-                    new OA\Property(property: 'password', type: 'string', format: 'password', example: 'password123')
+                    new OA\Property(property: 'password', type: 'string', format: 'password', example: 'password123'),
                 ]
             )
         ),
         responses: [
             new OA\Response(response: 200, description: 'Вхід успішний, повертається токен'),
-            new OA\Response(response: 422, description: 'Неправильні облікові дані')
+            new OA\Response(response: 422, description: 'Неправильні облікові дані'),
         ]
     )]
     public function login(Request $request)
@@ -105,7 +105,7 @@ class AuthController extends Controller
         security: [['bearerAuth' => []]],
         responses: [
             new OA\Response(response: 200, description: 'Вихід успішний'),
-            new OA\Response(response: 401, description: 'Необхідна авторизація')
+            new OA\Response(response: 401, description: 'Необхідна авторизація'),
         ]
     )]
     public function logout(Request $request)

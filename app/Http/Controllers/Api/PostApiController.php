@@ -15,7 +15,7 @@ class PostApiController extends Controller
         summary: 'Отримати список дописів',
         tags: ['Дописи'],
         responses: [
-            new OA\Response(response: 200, description: 'Список дописів')
+            new OA\Response(response: 200, description: 'Список дописів'),
         ]
     )]
     public function index()
@@ -37,11 +37,11 @@ class PostApiController extends Controller
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(type: 'integer')
-            )
+            ),
         ],
         responses: [
             new OA\Response(response: 200, description: 'Допис знайдено'),
-            new OA\Response(response: 404, description: 'Допис не знайдено')
+            new OA\Response(response: 404, description: 'Допис не знайдено'),
         ]
     )]
     public function show(string $id)
@@ -65,14 +65,14 @@ class PostApiController extends Controller
                     new OA\Property(property: 'content', type: 'string', example: 'Текст допису'),
                     new OA\Property(property: 'category_id', type: 'integer', nullable: true, example: 1),
                     new OA\Property(property: 'status', type: 'string', enum: ['draft', 'published'], example: 'published'),
-                    new OA\Property(property: 'tags', type: 'array', items: new OA\Items(type: 'integer'))
+                    new OA\Property(property: 'tags', type: 'array', items: new OA\Items(type: 'integer')),
                 ]
             )
         ),
         responses: [
             new OA\Response(response: 201, description: 'Допис створено'),
             new OA\Response(response: 401, description: 'Необхідна авторизація'),
-            new OA\Response(response: 422, description: 'Помилка валідації')
+            new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
     public function store(Request $request)
@@ -112,7 +112,7 @@ class PostApiController extends Controller
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(type: 'integer')
-            )
+            ),
         ],
         requestBody: new OA\RequestBody(
             required: true,
@@ -122,7 +122,7 @@ class PostApiController extends Controller
                     new OA\Property(property: 'content', type: 'string', example: 'Оновлений текст'),
                     new OA\Property(property: 'category_id', type: 'integer', nullable: true),
                     new OA\Property(property: 'status', type: 'string', enum: ['draft', 'published']),
-                    new OA\Property(property: 'tags', type: 'array', items: new OA\Items(type: 'integer'))
+                    new OA\Property(property: 'tags', type: 'array', items: new OA\Items(type: 'integer')),
                 ]
             )
         ),
@@ -130,7 +130,7 @@ class PostApiController extends Controller
             new OA\Response(response: 200, description: 'Допис оновлено'),
             new OA\Response(response: 401, description: 'Необхідна авторизація'),
             new OA\Response(response: 403, description: 'Немає прав на редагування'),
-            new OA\Response(response: 404, description: 'Допис не знайдено')
+            new OA\Response(response: 404, description: 'Допис не знайдено'),
         ]
     )]
     #[OA\Patch(
@@ -144,21 +144,21 @@ class PostApiController extends Controller
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(type: 'integer')
-            )
+            ),
         ],
         requestBody: new OA\RequestBody(
             content: new OA\JsonContent(
                 properties: [
                     new OA\Property(property: 'title', type: 'string'),
                     new OA\Property(property: 'content', type: 'string'),
-                    new OA\Property(property: 'status', type: 'string', enum: ['draft', 'published'])
+                    new OA\Property(property: 'status', type: 'string', enum: ['draft', 'published']),
                 ]
             )
         ),
         responses: [
             new OA\Response(response: 200, description: 'Допис оновлено'),
             new OA\Response(response: 401, description: 'Необхідна авторизація'),
-            new OA\Response(response: 403, description: 'Немає прав на редагування')
+            new OA\Response(response: 403, description: 'Немає прав на редагування'),
         ]
     )]
     public function update(Request $request, string $id)
@@ -197,13 +197,13 @@ class PostApiController extends Controller
                 in: 'path',
                 required: true,
                 schema: new OA\Schema(type: 'integer')
-            )
+            ),
         ],
         responses: [
             new OA\Response(response: 204, description: 'Допис видалено'),
             new OA\Response(response: 401, description: 'Необхідна авторизація'),
             new OA\Response(response: 403, description: 'Немає прав на видалення'),
-            new OA\Response(response: 404, description: 'Допис не знайдено')
+            new OA\Response(response: 404, description: 'Допис не знайдено'),
         ]
     )]
     public function destroy(string $id)

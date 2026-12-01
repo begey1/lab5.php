@@ -34,7 +34,7 @@ class PostApiSecurityTest extends TestCase
         ]);
 
         $response = $this->actingAs($otherUser, 'sanctum')
-            ->deleteJson('/api/v1/posts/' . $post->id);
+            ->deleteJson('/api/v1/posts/'.$post->id);
 
         $response->assertForbidden();
         $this->assertDatabaseHas('posts', [
@@ -54,7 +54,7 @@ class PostApiSecurityTest extends TestCase
         ]);
 
         $response = $this->actingAs($user, 'sanctum')
-            ->deleteJson('/api/v1/posts/' . $post->id);
+            ->deleteJson('/api/v1/posts/'.$post->id);
 
         $response->assertNoContent();
 

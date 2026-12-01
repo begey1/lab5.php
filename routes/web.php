@@ -38,15 +38,16 @@ Route::post('/logout', [WebAuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Публічний перегляд дописів
-Route::resource('posts', PostController::class)
-    ->only(['index', 'show']);
-
 // Створення, редагування та видалення — тільки для авторизованих
+// Важливо: ці маршрути мають бути перед публічним /posts/{post}
 Route::middleware('auth')->group(function () {
     Route::resource('posts', PostController::class)
         ->except(['index', 'show']);
 });
+
+// Публічний перегляд дописів
+Route::resource('posts', PostController::class)
+    ->only(['index', 'show']);
 
 // Категорії
 Route::get('/categories', [CategoryController::class, 'index'])
