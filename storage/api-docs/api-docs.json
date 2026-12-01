@@ -1,0 +1,427 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Інтернет-блогу",
+        "description": "REST API для перегляду та керування дописами інтернет-блогу",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000",
+            "description": "Локальний сервер"
+        }
+    ],
+    "paths": {
+        "/api/v1/register": {
+            "post": {
+                "tags": [
+                    "Авторизація"
+                ],
+                "summary": "Реєстрація нового користувача",
+                "operationId": "38e3071463848ba373dfeae5623cdfa4",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Олег"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Реєстрація успішна"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                }
+            }
+        },
+        "/api/v1/login": {
+            "post": {
+                "tags": [
+                    "Авторизація"
+                ],
+                "summary": "Вхід користувача",
+                "operationId": "b9b760991d94b179960cd7ddc93eedf2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Вхід успішний, повертається токен"
+                    },
+                    "422": {
+                        "description": "Неправильні облікові дані"
+                    }
+                }
+            }
+        },
+        "/api/v1/logout": {
+            "post": {
+                "tags": [
+                    "Авторизація"
+                ],
+                "summary": "Вихід користувача",
+                "operationId": "b66dd8a7864f561822c01bc8339363fb",
+                "responses": {
+                    "200": {
+                        "description": "Вихід успішний"
+                    },
+                    "401": {
+                        "description": "Необхідна авторизація"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/posts": {
+            "get": {
+                "tags": [
+                    "Дописи"
+                ],
+                "summary": "Отримати список дописів",
+                "operationId": "bedde3b3729f3396959cded3ff99decb",
+                "responses": {
+                    "200": {
+                        "description": "Список дописів"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Дописи"
+                ],
+                "summary": "Створити допис",
+                "operationId": "65375e03d74981ebc47a9042a8187781",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Мій перший допис"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "example": "Текст допису"
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 1
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "published"
+                                        ],
+                                        "example": "published"
+                                    },
+                                    "tags": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "title",
+                                    "content"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Допис створено"
+                    },
+                    "401": {
+                        "description": "Необхідна авторизація"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/posts/{id}": {
+            "get": {
+                "tags": [
+                    "Дописи"
+                ],
+                "summary": "Отримати один допис",
+                "operationId": "8b30ec9f88b72cda8a2a74c2231930ab",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Допис знайдено"
+                    },
+                    "404": {
+                        "description": "Допис не знайдено"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Дописи"
+                ],
+                "summary": "Оновити допис",
+                "operationId": "cd0e99d3a8ca45fef56c5b78ce2d0649",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Оновлений заголовок"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "example": "Оновлений текст"
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "published"
+                                        ]
+                                    },
+                                    "tags": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Допис оновлено"
+                    },
+                    "401": {
+                        "description": "Необхідна авторизація"
+                    },
+                    "403": {
+                        "description": "Немає прав на редагування"
+                    },
+                    "404": {
+                        "description": "Допис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Дописи"
+                ],
+                "summary": "Частково оновити допис",
+                "operationId": "a721bcc5d03b41f93503e3db89865b87",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "content": {
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "published"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Допис оновлено"
+                    },
+                    "401": {
+                        "description": "Необхідна авторизація"
+                    },
+                    "403": {
+                        "description": "Немає прав на редагування"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Дописи"
+                ],
+                "summary": "Видалити допис",
+                "operationId": "28cb89d87f11e5e1977441866a028c9d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Допис видалено"
+                    },
+                    "401": {
+                        "description": "Необхідна авторизація"
+                    },
+                    "403": {
+                        "description": "Немає прав на видалення"
+                    },
+                    "404": {
+                        "description": "Допис не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "Sanctum Token"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Авторизація",
+            "description": "Авторизація"
+        },
+        {
+            "name": "Дописи",
+            "description": "Дописи"
+        }
+    ]
+}

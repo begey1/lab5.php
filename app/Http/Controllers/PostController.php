@@ -6,7 +6,6 @@ use App\Http\Requests\StorePostRequest;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
@@ -22,6 +21,8 @@ class PostController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Post::class);
+
         $categories = Category::orderBy('name')->get();
         $tags = Tag::orderBy('name')->get();
 
@@ -30,25 +31,20 @@ class PostController extends Controller
 
     public function store(StorePostRequest $request)
     {
+        $this->authorize('create', Post::class);
+
         $validated = $request->validated();
 
         $tagIds = $validated['tags'] ?? [];
         unset($validated['tags']);
 
-        $validated['user_id'] = Auth::id() ?? User::query()->value('id');
-
-        if (! $validated['user_id']) {
-            return back()->withInput()->with(
-                'error',
-                'Спочатку потрібно створити користувача.'
-            );
-        }
+        $validated['user_id'] = Auth::id();
 
         $post = Post::create($validated);
         $post->tags()->sync($tagIds);
 
         return redirect()->route('posts.index')
-            ->with('success', 'Допис успішно створено.');
+            ->with('success', 'Дописи успішно створено.');
     }
 
     public function show(string $id)
@@ -67,6 +63,9 @@ class PostController extends Controller
     public function edit(string $id)
     {
         $post = Post::with('tags')->findOrFail($id);
+
+        $this->authorize('update', $post);
+
         $categories = Category::orderBy('name')->get();
         $tags = Tag::orderBy('name')->get();
 
@@ -76,6 +75,9 @@ class PostController extends Controller
     public function update(StorePostRequest $request, string $id)
     {
         $post = Post::findOrFail($id);
+
+        $this->authorize('update', $post);
+
         $validated = $request->validated();
 
         $tagIds = $validated['tags'] ?? [];
@@ -85,15 +87,18 @@ class PostController extends Controller
         $post->tags()->sync($tagIds);
 
         return redirect()->route('posts.show', $post->id)
-            ->with('success', 'Допис успішно оновлено.');
+            ->with('success', 'Дописи успішно оновлено.');
     }
 
     public function destroy(string $id)
     {
         $post = Post::findOrFail($id);
+
+        $this->authorize('delete', $post);
+
         $post->delete();
 
         return redirect()->route('posts.index')
-            ->with('success', 'Допис успішно видалено.');
+            ->with('success', 'Дописи успішно видалено.');
     }
 }

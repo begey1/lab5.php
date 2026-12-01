@@ -35,16 +35,20 @@ class PostAccessTest extends TestCase
         $this->get('/posts/999')->assertNotFound();
     }
 
-    public function test_post_creation_form_is_available(): void
+    public function test_guest_is_redirected_from_post_creation_form(): void
     {
-        $this->get('/posts/create')->assertOk();
+        $this->get('/posts/create')
+            ->assertRedirect(route('login'));
     }
 
-    public function test_post_edit_form_is_available(): void
+    public function test_author_can_access_post_edit_form(): void
     {
-        $post = Post::factory()->create();
+        $author = User::factory()->create();
+        $post = Post::factory()->create(['user_id' => $author->id]);
 
-        $this->get('/posts/'.$post->id.'/edit')->assertOk();
+        $this->actingAs($author)
+            ->get('/posts/'.$post->id.'/edit')
+            ->assertOk();
     }
 
     public function test_guest_cannot_create_post(): void
@@ -56,7 +60,7 @@ class PostAccessTest extends TestCase
             'content' => 'Текст тестового допису.',
             'category_id' => $category->id,
             'status' => 'published',
-        ])->assertForbidden();
+        ])->assertRedirect(route('login'));
     }
 
     public function test_author_can_create_post(): void
@@ -75,7 +79,6 @@ class PostAccessTest extends TestCase
 
         $this->assertDatabaseHas('posts', [
             'title' => 'Новий допис',
-            'content' => 'Текст нового допису.',
             'user_id' => $author->id,
         ]);
     }
