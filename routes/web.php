@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\WebAuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
@@ -24,18 +25,28 @@ Route::get('/system-info', function () {
     ]);
 })->name('system.info');
 
-// Спочатку маршрути створення та редагування
-Route::get('/posts/create', [PostController::class, 'create'])
-    ->name('posts.create');
+// Авторизація
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [WebAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [WebAuthController::class, 'login']);
 
-Route::get('/posts/{id}/edit', [PostController::class, 'edit'])
-    ->whereNumber('id')
-    ->name('posts.edit');
+    Route::get('/register', [WebAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [WebAuthController::class, 'register']);
+});
 
-// Основні CRUD-маршрути
+Route::post('/logout', [WebAuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// Публічний перегляд дописів
 Route::resource('posts', PostController::class)
-    ->except(['create', 'edit'])
-    ->middlewareFor(['store', 'update', 'destroy'], 'author.access');
+    ->only(['index', 'show']);
+
+// Створення, редагування та видалення — тільки для авторизованих
+Route::middleware('auth')->group(function () {
+    Route::resource('posts', PostController::class)
+        ->except(['index', 'show']);
+});
 
 // Категорії
 Route::get('/categories', [CategoryController::class, 'index'])

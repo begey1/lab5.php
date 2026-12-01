@@ -12,11 +12,35 @@
         <div class="container">
             <a class="navbar-brand" href="{{ route('home') }}">Інтернет-блог</a>
 
-            <div class="navbar-nav">
+            <div class="navbar-nav me-auto">
                 <a class="nav-link" href="{{ route('home') }}">Головна</a>
                 <a class="nav-link" href="{{ route('posts.index') }}">Дописи</a>
-                <a class="nav-link" href="{{ route('posts.create') }}">Створити допис</a>
+
+                @auth
+                    <a class="nav-link" href="{{ route('posts.create') }}">Створити допис</a>
+                @endauth
+
                 <a class="nav-link" href="{{ route('categories.index') }}">Категорії</a>
+            </div>
+
+            <div class="navbar-nav align-items-lg-center">
+                @guest
+                    <a class="nav-link" href="{{ route('login') }}">Увійти</a>
+                    <a class="nav-link" href="{{ route('register') }}">Реєстрація</a>
+                @endguest
+
+                @auth
+                    <span class="navbar-text text-white me-3">
+                        {{ Auth::user()->name }}
+                    </span>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-light btn-sm">
+                            Вийти
+                        </button>
+                    </form>
+                @endauth
             </div>
         </div>
     </nav>
