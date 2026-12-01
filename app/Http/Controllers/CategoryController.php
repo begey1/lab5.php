@@ -3,36 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use Illuminate\Http\JsonResponse;
 
 class CategoryController extends Controller
 {
-    public function index(): JsonResponse
+    public function index()
     {
-        $categories = Category::with('posts')
+        $categories = Category::withCount('posts')
             ->orderBy('name')
             ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => $categories,
-        ]);
+        return view('categories.index', compact('categories'));
     }
 
-    public function show(string $id): JsonResponse
+    public function show(string $id)
     {
-        $category = Category::with('posts')->find($id);
+        $category = Category::with('posts.user', 'posts.tags')
+            ->findOrFail($id);
 
-        if (! $category) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Категорію не знайдено.',
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $category,
-        ]);
+        return view('categories.show', compact('category'));
     }
 }

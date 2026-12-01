@@ -3,120 +3,97 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePostRequest;
+use App\Models\Category;
 use App\Models\Post;
+use App\Models\Tag;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
 {
-    // Отримання всіх дописів
-    public function index(): JsonResponse
+    public function index()
     {
         $posts = Post::with(['user', 'category', 'tags'])
             ->latest()
-            ->get();
+            ->paginate(10);
 
-        return response()->json([
-            'success' => true,
-            'data' => $posts,
-        ]);
+        return view('posts.index', compact('posts'));
     }
 
-    // Отримання одного допису
-    public function show(string $id): JsonResponse
+    public function create()
     {
-        $post = Post::with(['user', 'category', 'tags', 'comments', 'likes'])
-            ->find($id);
+        $categories = Category::orderBy('name')->get();
+        $tags = Tag::orderBy('name')->get();
 
-        if (! $post) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Допис не знайдено.',
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => $post,
-        ]);
+        return view('posts.create', compact('categories', 'tags'));
     }
 
-    // Створення допису
-    public function store(StorePostRequest $request): JsonResponse
+    public function store(StorePostRequest $request)
     {
         $validated = $request->validated();
 
         $tagIds = $validated['tags'] ?? [];
         unset($validated['tags']);
 
-        $validated['user_id'] = Auth::id() ?? Post::first()?->user_id
-            ?? User::first()?->id;
+        $validated['user_id'] = Auth::id() ?? User::query()->value('id');
 
         if (! $validated['user_id']) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Спочатку потрібно створити користувача.',
-            ], 422);
+            return back()->withInput()->with(
+                'error',
+                'Спочатку потрібно створити користувача.'
+            );
         }
 
         $post = Post::create($validated);
         $post->tags()->sync($tagIds);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Допис успішно створено.',
-            'data' => $post->load(['user', 'category', 'tags']),
-        ], 201);
+        return redirect()->route('posts.index')
+            ->with('success', 'Допис успішно створено.');
     }
 
-    // Оновлення допису
-    public function update(StorePostRequest $request, string $id): JsonResponse
+    public function show(string $id)
     {
-        $post = Post::find($id);
+        $post = Post::with([
+            'user',
+            'category',
+            'tags',
+            'comments.user',
+            'likes',
+        ])->findOrFail($id);
 
-        if (! $post) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Допис не знайдено.',
-            ], 404);
-        }
+        return view('posts.show', compact('post'));
+    }
 
+    public function edit(string $id)
+    {
+        $post = Post::with('tags')->findOrFail($id);
+        $categories = Category::orderBy('name')->get();
+        $tags = Tag::orderBy('name')->get();
+
+        return view('posts.edit', compact('post', 'categories', 'tags'));
+    }
+
+    public function update(StorePostRequest $request, string $id)
+    {
+        $post = Post::findOrFail($id);
         $validated = $request->validated();
 
-        $tagIds = $validated['tags'] ?? null;
+        $tagIds = $validated['tags'] ?? [];
         unset($validated['tags']);
 
         $post->update($validated);
+        $post->tags()->sync($tagIds);
 
-        if ($tagIds !== null) {
-            $post->tags()->sync($tagIds);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Допис успішно оновлено.',
-            'data' => $post->load(['user', 'category', 'tags']),
-        ]);
+        return redirect()->route('posts.show', $post->id)
+            ->with('success', 'Допис успішно оновлено.');
     }
 
-    // Видалення допису
-    public function destroy(string $id): JsonResponse
+    public function destroy(string $id)
     {
-        $post = Post::find($id);
-
-        if (! $post) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Допис не знайдено.',
-            ], 404);
-        }
-
+        $post = Post::findOrFail($id);
         $post->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Допис успішно видалено.',
-        ]);
+        return redirect()->route('posts.index')
+            ->with('success', 'Допис успішно видалено.');
     }
 }
