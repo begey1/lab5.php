@@ -12,15 +12,15 @@ Route::prefix('v1')->group(function () {
 
     // Публічний перегляд дописів
     Route::get('/posts', [PostApiController::class, 'index']);
-    Route::get('/posts/{id}', [PostApiController::class, 'show']);
+    Route::get('/posts/{post}', [PostApiController::class, 'show']);
 
     // Операції для авторизованих користувачів
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
 
         Route::post('/posts', [PostApiController::class, 'store']);
-        Route::put('/posts/{id}', [PostApiController::class, 'update']);
-        Route::patch('/posts/{id}', [PostApiController::class, 'update']);
-        Route::delete('/posts/{id}', [PostApiController::class, 'destroy']);
+        Route::put('/posts/{post}', [PostApiController::class, 'update']);
+        Route::patch('/posts/{post}', [PostApiController::class, 'update']);
+        Route::delete('/posts/{post}', [PostApiController::class, 'destroy']);
     });
 });

@@ -2,14 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StorePostRequest;
+use App\Http\Requests\Post\StorePostRequest;
+use App\Http\Requests\Post\UpdatePostRequest;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
+use App\Services\PostService;
 use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
 {
+    public function __construct(
+        private PostService $postService
+    ) {}
+
     public function index()
     {
         $posts = Post::with(['user', 'category', 'tags'])
@@ -33,38 +39,33 @@ class PostController extends Controller
     {
         $this->authorize('create', Post::class);
 
-        $validated = $request->validated();
-
-        $tagIds = $validated['tags'] ?? [];
-        unset($validated['tags']);
-
-        $validated['user_id'] = Auth::id();
-
-        $post = Post::create($validated);
-        $post->tags()->sync($tagIds);
+        $this->postService->create(
+            $request->validated(),
+            Auth::id()
+        );
 
         return redirect()->route('posts.index')
             ->with('success', 'Дописи успішно створено.');
     }
 
-    public function show(string $id)
+    public function show(Post $post)
     {
-        $post = Post::with([
+        $post->load([
             'user',
             'category',
             'tags',
             'comments.user',
             'likes',
-        ])->findOrFail($id);
+        ]);
 
         return view('posts.show', compact('post'));
     }
 
-    public function edit(string $id)
+    public function edit(Post $post)
     {
-        $post = Post::with('tags')->findOrFail($id);
-
         $this->authorize('update', $post);
+
+        $post->load('tags');
 
         $categories = Category::orderBy('name')->get();
         $tags = Tag::orderBy('name')->get();
@@ -72,31 +73,24 @@ class PostController extends Controller
         return view('posts.edit', compact('post', 'categories', 'tags'));
     }
 
-    public function update(StorePostRequest $request, string $id)
+    public function update(UpdatePostRequest $request, Post $post)
     {
-        $post = Post::findOrFail($id);
-
         $this->authorize('update', $post);
 
-        $validated = $request->validated();
-
-        $tagIds = $validated['tags'] ?? [];
-        unset($validated['tags']);
-
-        $post->update($validated);
-        $post->tags()->sync($tagIds);
+        $this->postService->update(
+            $post,
+            $request->validated()
+        );
 
         return redirect()->route('posts.show', $post->id)
             ->with('success', 'Дописи успішно оновлено.');
     }
 
-    public function destroy(string $id)
+    public function destroy(Post $post)
     {
-        $post = Post::findOrFail($id);
-
         $this->authorize('delete', $post);
 
-        $post->delete();
+        $this->postService->delete($post);
 
         return redirect()->route('posts.index')
             ->with('success', 'Дописи успішно видалено.');
