@@ -3,13 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Post\StorePostRequest;
+use App\Http\Requests\Post\UpdatePostRequest;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
-use Illuminate\Http\Request;
+use App\Services\PostService;
 use OpenApi\Attributes as OA;
 
 class PostApiController extends Controller
 {
+    public function __construct(
+        private PostService $postService
+    ) {}
+
     #[OA\Get(
         path: '/api/v1/posts',
         summary: 'Отримати список дописів',
@@ -44,9 +50,9 @@ class PostApiController extends Controller
             new OA\Response(response: 404, description: 'Допис не знайдено'),
         ]
     )]
-    public function show(string $id)
+    public function show(Post $post)
     {
-        $post = Post::with(['category', 'tags'])->findOrFail($id);
+        $post->load(['category', 'tags']);
 
         return new PostResource($post);
     }
@@ -75,28 +81,16 @@ class PostApiController extends Controller
             new OA\Response(response: 422, description: 'Помилка валідації'),
         ]
     )]
-    public function store(Request $request)
+    public function store(StorePostRequest $request)
     {
         $this->authorize('create', Post::class);
 
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'content' => ['required', 'string'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'status' => ['sometimes', 'in:draft,published'],
-            'tags' => ['sometimes', 'array'],
-            'tags.*' => ['integer', 'exists:tags,id'],
-        ]);
+        $post = $this->postService->create(
+            $request->validated(),
+            $request->user()->id
+        );
 
-        $tagIds = $validated['tags'] ?? [];
-        unset($validated['tags']);
-
-        $validated['user_id'] = $request->user()->id;
-
-        $post = Post::create($validated);
-        $post->tags()->sync($tagIds);
-
-        return (new PostResource($post->load(['category', 'tags'])))
+        return (new PostResource($post))
             ->response()
             ->setStatusCode(201);
     }
@@ -161,29 +155,16 @@ class PostApiController extends Controller
             new OA\Response(response: 403, description: 'Немає прав на редагування'),
         ]
     )]
-    public function update(Request $request, string $id)
+    public function update(UpdatePostRequest $request, Post $post)
     {
-        $post = Post::findOrFail($id);
-
         $this->authorize('update', $post);
 
-        $validated = $request->validate([
-            'title' => ['sometimes', 'required', 'string', 'max:255'],
-            'content' => ['sometimes', 'required', 'string'],
-            'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
-            'status' => ['sometimes', 'in:draft,published'],
-            'tags' => ['sometimes', 'array'],
-            'tags.*' => ['integer', 'exists:tags,id'],
-        ]);
+        $post = $this->postService->update(
+            $post,
+            $request->validated()
+        );
 
-        if (array_key_exists('tags', $validated)) {
-            $post->tags()->sync($validated['tags']);
-            unset($validated['tags']);
-        }
-
-        $post->update($validated);
-
-        return new PostResource($post->load(['category', 'tags']));
+        return new PostResource($post);
     }
 
     #[OA\Delete(
@@ -206,13 +187,11 @@ class PostApiController extends Controller
             new OA\Response(response: 404, description: 'Допис не знайдено'),
         ]
     )]
-    public function destroy(string $id)
+    public function destroy(Post $post)
     {
-        $post = Post::findOrFail($id);
-
         $this->authorize('delete', $post);
 
-        $post->delete();
+        $this->postService->delete($post);
 
         return response()->noContent();
     }
